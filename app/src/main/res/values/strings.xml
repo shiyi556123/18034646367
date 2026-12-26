@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">MIDI 弹蛋映射</string>
+    <string name="accessibility_label">MIDI 弹蛋映射触控服务</string>
+</resources>
