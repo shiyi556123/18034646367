@@ -14,6 +14,7 @@ import androidx.core.app.NotificationCompat
 import com.midegg.app.R
 import com.midegg.app.midi.MidiEvent
 import com.midegg.app.midi.MidiParser
+import java.util.UUID
 
 class MidiService : Service() {
 
@@ -45,19 +46,22 @@ class MidiService : Service() {
     override fun onBind(intent: Intent?): IBinder = binder
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channelId = "midi_channel"
-            val channel = android.app.NotificationChannel(
-                channelId, "MIDI 连接状态", android.app.NotificationManager.IMPORTANCE_LOW
-            )
-            (getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager)
-                .createNotificationChannel(channel)
-            val notification = NotificationCompat.Builder(this, channelId)
-                .setContentTitle("MIDI 弹蛋映射")
-                .setContentText("蓝牙 MIDI 服务运行中")
-                .setSmallIcon(R.mipmap.ic_launcher)
-                .build()
-            startForeground(1, notification)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val channelId = "midi_channel"
+                val channel = android.app.NotificationChannel(
+                    channelId, "MIDI 连接状态", android.app.NotificationManager.IMPORTANCE_LOW
+                )
+                (getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager)
+                    .createNotificationChannel(channel)
+                val notification = NotificationCompat.Builder(this, channelId)
+                    .setContentTitle("MIDI 弹蛋映射")
+                    .setContentText("蓝牙 MIDI 服务运行中")
+                    .setSmallIcon(R.mipmap.ic_launcher)
+                    .build()
+                startForeground(1, notification)
+            }
+        } catch (_: Throwable) {
         }
         return START_STICKY
     }
@@ -79,7 +83,7 @@ class MidiService : Service() {
     }
 
     private fun containsMidiService(bytes: ByteArray): Boolean {
-        val uuid = java.util.UUID.fromString("03b80e5a-ede8-4b33-a751-6ce34ec4c700")
+        val uuid = UUID.fromString("03b80e5a-ede8-4b33-a751-6ce34ec4c700")
         val target = ByteArray(16).also { arr ->
             val msb = uuid.mostSignificantBits
             val lsb = uuid.leastSignificantBits
@@ -197,6 +201,6 @@ class MidiService : Service() {
 
     companion object {
         private val CLIENT_CHARACTERISTIC_CONFIG =
-            java.util.UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
+            UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
     }
 }
