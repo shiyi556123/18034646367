@@ -69,10 +69,8 @@ class MidiService : Service() {
     private val scanCallback = object : ScanCallback() {
         override fun onScanResult(callbackType: Int, result: ScanResult) {
             val dev = result.device
-            val name = dev.name ?: "未知设备"
-            val isMidi = result.scanRecord?.bytes?.let { bytes -> containsMidiService(bytes) } ?: true
-            if (!isMidi) return
-            notifyState(State.SCANNING, "发现 MIDI 设备：$name")
+            val name = dev.name ?: dev.address ?: "未知设备"
+            notifyState(State.SCANNING, "发现设备：$name")
             stopScan()
             connect(dev)
         }
@@ -80,21 +78,6 @@ class MidiService : Service() {
         override fun onScanFailed(errorCode: Int) {
             notifyState(State.IDLE, "扫描失败 code=$errorCode")
         }
-    }
-
-    private fun containsMidiService(bytes: ByteArray): Boolean {
-        val uuid = UUID.fromString("03b80e5a-ede8-4b33-a751-6ce34ec4c700")
-        val target = ByteArray(16).also { arr ->
-            val msb = uuid.mostSignificantBits
-            val lsb = uuid.leastSignificantBits
-            for (i in 0 until 8) arr[7 - i] = ((msb shr (8 * i)) and 0xFF).toByte()
-            for (i in 0 until 8) arr[15 - i] = ((lsb shr (8 * i)) and 0xFF).toByte()
-        }
-        outer@ for (i in 0..bytes.size - 16) {
-            for (j in 0 until 16) if (bytes[i + j] != target[j]) continue@outer
-            return true
-        }
-        return false
     }
 
     fun startScan() {
