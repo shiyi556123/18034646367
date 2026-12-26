@@ -123,20 +123,24 @@ class MainActivity : AppCompatActivity() {
         updateStatusIndicators()
         refreshList()
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            permLauncher.launch(arrayOf(Manifest.permission.POST_NOTIFICATIONS))
-        }
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                permLauncher.launch(arrayOf(Manifest.permission.POST_NOTIFICATIONS))
+            }
+        } catch (_: Throwable) { }
 
-        val intent = Intent(this, MidiService::class.java)
-        startForegroundServiceCompat(intent)
-        bindService(intent, conn, Context.BIND_AUTO_CREATE)
+        try {
+            val intent = Intent(this, MidiService::class.java)
+            startForegroundServiceCompat(intent)
+            bindService(intent, conn, Context.BIND_AUTO_CREATE)
+        } catch (_: Throwable) { }
 
         overlayView = OverlayLayer(this)
 
-        ShizukuHelper.ensureRuntime()
-        Shizuku.addBinderReceivedListenerSticky { runOnUiThread { refreshShizuku() } }
-        Shizuku.addBinderDeadListener { runOnUiThread { refreshShizuku() } }
+        try { ShizukuHelper.ensureRuntime() } catch (_: Throwable) { }
+        try { Shizuku.addBinderReceivedListenerSticky { runOnUiThread { refreshShizuku() } } } catch (_: Throwable) { }
+        try { Shizuku.addBinderDeadListener { runOnUiThread { refreshShizuku() } } } catch (_: Throwable) { }
     }
 
     private fun bindViews() {
@@ -294,7 +298,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refreshShizuku() {
-        tvShizuku.text = if (ShizukuHelper.isGranted()) "✅ Shizuku 已授权" else "❌ Shizuku 未授权"
+        try {
+            tvShizuku.text = if (ShizukuHelper.isGranted()) "✅ Shizuku 已授权" else "❌ Shizuku 未授权"
+        } catch (_: Throwable) {
+            tvShizuku.text = "Shizuku 状态未知"
+        }
     }
 
     private fun openAccessibility() {
